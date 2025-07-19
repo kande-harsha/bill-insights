@@ -82,11 +82,17 @@ const saveBillDataFlow = ai.defineFlow(
         };
       }
     } catch (e) {
-      const error = e instanceof Error ? e.message : 'An unknown error occurred.';
-      console.error('Error in saveBillDataFlow:', error);
+      let errorMessage = 'An unknown error occurred.';
+      if (e instanceof Error) {
+        errorMessage = e.message;
+        if (errorMessage.includes('querySrv EBADNAME')) {
+          errorMessage = 'Database connection failed. Please check your MONGODB_URI environment variable format.';
+        }
+      }
+      console.error('Error in saveBillDataFlow:', e);
       return {
         success: false,
-        error,
+        error: errorMessage,
       };
     }
   }
