@@ -2,13 +2,13 @@
 
 import { useState, useRef, type ChangeEvent, type DragEvent } from 'react';
 import type { ExtractBillDataOutput } from '@/ai/flows/extract-bill-data';
-import { processBillImage } from '@/app/actions';
-import { UploadCloud, Loader2, FileCheck2 } from 'lucide-react';
+import { processAndSaveBill } from '@/app/actions';
+import { UploadCloud, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 
 interface ImageUploaderProps {
-  onNewBill: (bill: ExtractBillDataOutput) => void;
+  onNewBill: (bill: ExtractBillDataOutput & { id: string }) => void;
   onError: (error: string) => void;
 }
 
@@ -44,6 +44,10 @@ export default function ImageUploader({ onNewBill, onError }: ImageUploaderProps
     setIsProcessing(true);
     setTotalFiles(files.length);
     setProcessedFiles(0);
+    
+    // This is a placeholder. In a real app, you would get this
+    // from your authentication provider (e.g., Firebase Auth).
+    const userId = 'user_placeholder_id';
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
@@ -57,7 +61,7 @@ export default function ImageUploader({ onNewBill, onError }: ImageUploaderProps
         reader.readAsDataURL(file);
         reader.onload = async () => {
           const photoDataUri = reader.result as string;
-          const result = await processBillImage(photoDataUri);
+          const result = await processAndSaveBill(photoDataUri, userId);
 
           if (result.error) {
             onError(result.error);
