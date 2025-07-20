@@ -89,6 +89,8 @@ const saveBillDataFlow = ai.defineFlow(
           errorMessage = 'Database connection failed. Please check your MONGODB_URI environment variable format.';
         } else if (errorMessage.includes('querySrv ENOTFOUND')) {
           errorMessage = 'Database connection failed. The cluster hostname was not found. Please verify your MONGODB_URI.';
+        } else if (errorMessage.includes('ECONNREFUSED')) {
+            errorMessage = 'Database connection refused. This likely means the MONGODB_URI is missing or invalid, and the app is trying to connect to a local database. Please verify your MONGODB_URI in the .env file.';
         }
       }
       console.error('Error in saveBillDataFlow:', e);
